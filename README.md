@@ -69,15 +69,35 @@ python3 scripts/build_data.py --github github.json --out data.json
 
 The helper asks for pull requests you authored that merged in the year, counts them by month, and counts Dependabot merges in repositories you own. Search listings are capped, so the top repo is marked when the count is a minimum.
 
-## How to watch it
+## Play screen
 
-- Tap the right side for the next slide, the left side for the previous one. Arrow keys work too. Hold to pause.
-- The speaker starts off. Tap it, or **Tap for sound**, when you want the soundtrack. Press `M` to mute again. Nothing plays until you do.
-- **Save slide** downloads a 1080×1920 PNG. The chevron next to it saves a GIF or, where the browser can record, a short video. **Save summary** is the last card.
-- `S` saves a PNG, `G` a GIF, `V` a video. `P` or `Escape` pauses.
-- Add `?slide=4&still=1` to open a slide with motion finished. Add `?card=4` or `?card=summary` for a bare share card.
+The story opens on a gate: **Press play on your year**.
 
-If your system asks for reduced motion, autoplay starts paused, the blobs stay still, and the numbers do not count up. Sound still waits for a tap.
+![Press play on your year](docs/preview/play.png)
+
+- **Play** starts the soundtrack and the slides together. Browsers will not start sound without that tap.
+- **Play muted** runs the same timing with the speakers off. You can turn sound on later.
+- Enter or Space on the gate is the same as Play.
+
+Nothing is fetched. The music is synthesized in the page.
+
+## Soundtrack
+
+The score is an original 120 BPM sequencer in A minor, one chord per bar: A minor, F, C, G. A slide is four bars, eight seconds. The voices are a kick, clap, hats, a filtered saw bass, detuned chord stabs, a triangle arp, and a formant vocal lead that moves between vowel shapes. Each slide uses a different arrangement, from a soft pad on the title to a full groove on the wins and the summary.
+
+Cuts land on the beat. A whoosh and a low impact mark the change, and the music ducks under them. The last beat before an automatic advance swells into a short riser. The four bars in the top bar are a live level meter while sound is on.
+
+Press `M`, or the meter button, to mute. Hold a slide to pause; the bed drops quieter until you let go. `P` pauses autoplay. Sound never starts on its own, including when the system asks for reduced motion.
+
+## How to move through it
+
+- Tap the right side for the next slide, the left side for the previous one. Swipe works the same way. Arrow keys and Space do too. A tap cuts immediately and the shape wipe grows from where you touched.
+- Autoplay waits for the next beat, so a slide never ends between kicks.
+- **Save slide** downloads a 1080×1920 PNG in that slide’s palette, with the contour field behind the type. The chevron next to it saves a GIF or, where the browser can record, a short video of the card. **Save summary** is the closing card, framed like a trading card.
+- `S` saves a PNG, `G` a GIF, `V` a video.
+- Add `?slide=4&still=1` to open a slide with motion finished, and no play gate. Add `?card=4` or `?card=summary` for a bare share card. Add `?motion=reduce` for the reduced-motion cut.
+
+Reduced motion, from the system setting or that query, drops the wipes, the letter wave, the pulses, and the confetti. Slides crossfade, numbers appear whole, and the beat clock still keeps time. Sound still waits for a tap.
 
 ## Privacy
 
@@ -134,7 +154,7 @@ Issues and pull requests are welcome.
 - Run `python3 -m unittest discover -s tests -v` before you open a PR.
 - Do not commit a personal `data.json`, a chat export, or a screenshot of a real year.
 - Keep the sample fictional. Regenerate it with `python3 scripts/build_sample.py` if you change the generator, then rebuild `examples/sample.html` with `scripts/build_html.py`.
-- Fonts in `template/fonts/` are Archivo Black and Albert Sans, under the SIL Open Font License. The license texts sit next to the files.
+- Fonts in `template/fonts/` are Unbounded and Albert Sans, under the SIL Open Font License. The license texts sit next to the files.
 
 ## License
 

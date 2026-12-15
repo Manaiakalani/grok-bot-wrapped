@@ -4,58 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#12081f">
+<meta name="theme-color" content="#0a0818">
 <meta name="description" content="A story-style year in review of your Grok Bot history. It runs entirely in your browser.">
 <title>Grok Bot Wrapped</title>
 <link rel="stylesheet" href="wrapped.css">
 </head>
 <body>
 <div id="stage">
-  <div class="bg" id="bg"></div>
-  <svg id="field" viewBox="0 0 100 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <path id="blob0"></path>
-    <path id="blob1"></path>
-    <path id="blob2"></path>
-  </svg>
-  <canvas id="fx" aria-hidden="true"></canvas>
+  <canvas id="bgcv" aria-hidden="true"></canvas>
+  <div class="shade" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
   <div id="progress" role="progressbar" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1" aria-label="Story progress"></div>
   <header id="topbar">
     <div class="brand"><span class="dot" aria-hidden="true"></span><span id="brandtxt">Grok Bot Wrapped</span></div>
-    <div class="top-actions">
-      <button class="iconbtn" id="sound" type="button" aria-pressed="false" aria-label="Play soundtrack">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M4 9.5h3.2L11 6.2v11.6L7.2 14.5H4z"/>
-          <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15 9.2a4 4 0 010 5.6M17.2 7a7 7 0 010 10"/>
-          <path class="slash" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5 5l14 14"/>
-        </svg>
-      </button>
-      <button class="iconbtn" id="playpause" type="button" aria-pressed="true" aria-label="Pause autoplay">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <g class="pause" fill="currentColor"><rect x="7" y="6" width="3.2" height="12" rx="1"/><rect x="13.8" y="6" width="3.2" height="12" rx="1"/></g>
-          <path class="play" fill="currentColor" d="M8 6.2l11 5.8-11 5.8z"/>
-        </svg>
-      </button>
-      <button class="iconbtn text" id="loadbtn" type="button">Load data</button>
+    <div style="display:flex;gap:6px">
+      <button class="iconbtn eq off" id="mutebtn" type="button" aria-label="Turn sound on" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
+      <button class="iconbtn" id="playpause" type="button" aria-label="Pause or play">&#10074;&#10074;</button>
+      <button class="iconbtn" id="loadbtn" type="button">Load data</button>
     </div>
   </header>
+  <div class="tapzone left" id="tzl" aria-hidden="true"></div>
+  <div class="tapzone right" id="tzr" aria-hidden="true"></div>
   <div id="slides" tabindex="-1" aria-roledescription="story"></div>
   <p id="status" class="sr" aria-live="polite"></p>
+  <div id="ticker" aria-hidden="true"><div id="tickertxt"></div></div>
   <div id="controls">
     <div class="grp">
-      <button class="btn ghost icon" id="prev" type="button" aria-label="Previous slide">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M14 6 L8 12 L14 18"/></svg>
-      </button>
-      <button class="btn ghost icon" id="next" type="button" aria-label="Next slide">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M10 6 L16 12 L10 18"/></svg>
-      </button>
+      <button class="btn ghost" id="prev" type="button" aria-label="Previous slide">&lsaquo;</button>
+      <button class="btn ghost" id="next" type="button" aria-label="Next slide">&rsaquo;</button>
     </div>
     <div class="grp">
       <div class="split">
         <button class="btn ghost" id="savecard" type="button">Save slide</button>
-        <button class="btn ghost icon" id="clipbtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Save a GIF or video">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
-        </button>
+        <button class="btn ghost icon" id="clipbtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Save a GIF or video">&#8964;</button>
       </div>
       <button class="btn" id="savesummary" type="button">Save summary</button>
     </div>
@@ -73,18 +55,23 @@
       <button type="button" class="btn ghost" id="offer-close">Close</button>
     </div>
   </div>
+  <canvas id="wipe" aria-hidden="true"></canvas>
   <div id="toast" role="status"></div>
-  <div id="loader"><p class="kicker">Grok Bot Wrapped</p></div>
-  <div id="drop" hidden><div><h2>Drop a data.json here</h2><p class="sub">Nothing leaves this browser.</p></div></div>
+  <div id="gate" role="dialog" aria-label="Start your Wrapped">
+    <div class="kicker" id="gatekick">Grok Bot Wrapped</div>
+    <div class="gt">Press play<br>on your year</div>
+    <button class="playbig" id="gateplay" type="button" aria-label="Play with sound"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+    <div class="gs">An original soundtrack, generated live in your browser and synced to every slide.</div>
+    <div class="gatebtns"><button class="btn ghost" id="gatemute" type="button">Play muted</button></div>
+  </div>
+  <div id="loader">Loading your year&hellip;</div>
+  <div id="drop"><div><h2>Drop a data.json here</h2><p class="sub">Or use the Load data button. Nothing leaves your browser.</p></div></div>
   <input id="file" type="file" accept="application/json,.json" hidden>
 </div>
 <script id="wrapped-data" type="application/json">/*__WRAPPED_DATA__*/null</script>
 <script src="../examples/sample-data.js"></script>
 <script src="js/gif.js"></script>
-<script src="js/motion.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/export.js"></script>
-<script src="js/cards.js"></script>
-<script src="js/app.js"></script>
+<script src="js/story.js"></script>
+<script src="js/clips.js"></script>
 </body>
 </html>
