@@ -1,0 +1,23 @@
+{
+  "source": "Example shape. Replace with the file from scripts/github_stats.py.",
+  "authoredMerged": 36,
+  "dependabotMergedInOwnedRepos": 18,
+  "publicRepos": 4,
+  "reposWithAuthoredMerges": 2,
+  "reposNote": "Example only.",
+  "authoredMergedByMonth": [
+    {"month": "Jan", "count": 1},
+    {"month": "Feb", "count": 2},
+    {"month": "Mar", "count": 2},
+    {"month": "Apr", "count": 3},
+    {"month": "May", "count": 2},
+    {"month": "Jun", "count": 4},
+    {"month": "Jul", "count": 3},
+    {"month": "Aug", "count": 4},
+    {"month": "Sep", "count": 3},
+    {"month": "Oct", "count": 5},
+    {"month": "Nov", "count": 4},
+    {"month": "Dec", "count": 3}
+  ],
+  "topRepo": {"name": "lantern-field-guide", "merged": 11, "note": "example"}
+}

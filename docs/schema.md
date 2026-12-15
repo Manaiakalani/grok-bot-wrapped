@@ -1,0 +1,41 @@
+# grok-bot-wrapped/v1
+
+`data.json` is aggregates. It does not contain message transcripts. The only strings taken from what you typed are the short repeated phrases in `phrases`, and those are filtered.
+
+Optional sections are omitted from the story when they are missing or empty. The GitHub slide, projects, wins, and moments appear only when their data is present.
+
+| Field | Type | Notes |
+|---|---|---|
+| `schema` | string | Always `grok-bot-wrapped/v1` |
+| `year` | number | Recap year |
+| `owner.name` | string | Name on the title slide |
+| `coverage.from`, `coverage.to` | `YYYY-MM-DD` | First and last dated message |
+| `coverage.timezone` | string | IANA zone used for days and hours |
+| `coverage.note` | string | Footer line, for example when history starts mid-year |
+| `totals.botsOnBox` | number | Bot profiles found |
+| `totals.botsWithHistory` | number | Bots with at least one message in the year |
+| `totals.messages`, `userMessages`, `botMessages` | number | All messages, messages from you, replies |
+| `totals.userWords` | number | Words in your messages |
+| `totals.activeDays`, `userActiveDays` | number | Days with any message, and days you wrote |
+| `totals.longestStreakDays`, `longestStreakFrom`, `longestStreakTo` | number, dates | Longest run of consecutive days you wrote |
+| `totals.lateNightUserMessages` | number | Your messages from 00:00 to 04:59 |
+| `totals.weekendSharePct` | number | Share of your messages on Saturday or Sunday |
+| `totals.avgBotsPerActiveDay` | number | Distinct bots you messaged per active day |
+| `totals.media` | object | Attachment counts by kind |
+| `bots[]` | `{name, messages, userMessages}` | Top bots by total messages |
+| `newBotsByMonth[]` | `{month, count}` | Bots by the month of their first message |
+| `months[]` | `{month, userMessages, messages}` | Monthly activity |
+| `weekdays[]` | `{day, userMessages}` | Monday through Sunday |
+| `hours[]` | `{hour, userMessages}` | Hours 0 through 23 |
+| `daily[]` | `{date, userMessages, messages}` | One row per day from January 1 through `coverage.to` |
+| `busiest` | object | `dayByUserMessages`, `dayByAllMessages`, `monthByUserMessages`, `weekday`, `peakHour`, `mostBotsInOneDay` |
+| `phrases[]` | `{text, count}` | Repeated short messages from you, four words or fewer |
+| `github` | optional | `authoredMerged`, `dependabotMergedInOwnedRepos`, `authoredMergedByMonth[]`, `topRepo` |
+| `routines` | optional | `confirmed[{name, bot, schedule}]`, `note` |
+| `projects[]` | optional | `{name, bots[], detail, stat, statLabel}` |
+| `wins[]` | optional | `{value, label, detail, source}` |
+| `moments[]` | optional | `{title, text, date}` |
+
+`scripts/build_data.py` checks this shape's privacy rules before it writes. `scripts/build_html.py` refuses to embed a file that fails them.
+
+See `examples/sample-data.json` for a fictional document that passes the checks, and `examples/extra.example.json` plus `examples/github.example.json` for the optional sections.
