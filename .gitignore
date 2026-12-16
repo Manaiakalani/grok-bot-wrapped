@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Personal Wrapped output. The sample in examples/ is fictional and is meant to be committed.
+data.json
+github.json
+extra.json
+wrapped.html
+my-*.json
+site/
+tests/_tmp_roundtrip.gif

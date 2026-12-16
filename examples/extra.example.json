@@ -1,0 +1,48 @@
+{
+  "projects": [
+    {
+      "name": "Lantern field guide",
+      "bots": ["Lumen", "Quill"],
+      "detail": "Replace this with a project you want on a share card.",
+      "stat": "12",
+      "statLabel": "pages"
+    }
+  ],
+  "wins": [
+    {
+      "value": "12",
+      "label": "pages in the field guide",
+      "detail": "A fictional example. Write receipts you are happy to show.",
+      "source": "you"
+    }
+  ],
+  "moments": [
+    {
+      "title": "The draft that shipped",
+      "text": "One sentence you would put on a card.",
+      "date": "Oct 2"
+    }
+  ],
+  "savings": {
+    "time": {
+      "breakdown": [
+        {"label": "Pages drafted", "count": 12, "minutesEach": 25}
+      ]
+    },
+    "money": {
+      "currency": "USD",
+      "breakdown": [
+        {"label": "A stand-in rate", "amount": 100}
+      ]
+    },
+    "assumptions": [
+      "Replace these with your own minutes and rates. Leave money out to hide that half."
+    ]
+  },
+  "routines": {
+    "confirmed": [
+      {"name": "Morning check-in", "bot": "Harbor", "schedule": "Weekdays 8:00 AM"}
+    ],
+    "note": "Only list routines you want the story to mention."
+  }
+}
