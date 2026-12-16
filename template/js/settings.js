@@ -1,4 +1,5 @@
-/* Saved look and playback. Merges defaults, data.theme, theme.json, then localStorage.
+/* Saved look and playback. Merges defaults, data.theme, an optional
+   <link rel="wrapped-theme">, then localStorage.
    Query flags (?static=1, ?motion=reduce, ?as=, ?aspect=) apply for this visit only. */
 (function () {
   "use strict";
@@ -157,7 +158,7 @@
       words: [fmt(t.userWords), "words typed"],
       days: [fmt(t.activeDays), "active days"],
       prs: g.authoredMerged ? [fmt(g.authoredMerged), "PRs merged on GitHub"] : null,
-      updates: g.dependabotMergedInOwnedRepos ? [fmt(g.dependabotMergedInOwnedRepos), "dependency updates merged"] : null
+      updates: g.dependabotMergedInOwnedRepos ? [fmt(g.dependabotMergedInOwnedRepos), "Dependabot updates merged"] : null
     };
     var pairs = [];
     get().summaryStats.forEach(function (key) {
@@ -186,9 +187,10 @@
   }
 
   var ready = (async function () {
-    if (location.protocol === "file:") return;
+    var link = document.querySelector('link[rel="wrapped-theme"]');
+    if (!link || !link.href) return;
     try {
-      var res = await fetch("theme.json", { cache: "no-store" });
+      var res = await fetch(link.href, { cache: "no-store" });
       if (res.ok) {
         var json = await res.json();
         if (json && typeof json === "object") fileTheme = json;

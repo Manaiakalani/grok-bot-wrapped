@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0818">
 <meta name="description" content="A story-style year in review of your Grok Bot history. It runs entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23ffd23f'/%3E%3C/svg%3E">
 <title>Grok Bot Wrapped</title>
 <link rel="stylesheet" href="wrapped.css">
 </head>
@@ -21,9 +22,12 @@
     <div class="top-actions">
       <button class="iconbtn eq off" id="mutebtn" type="button" aria-label="Turn sound on" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
       <button class="iconbtn" id="playpause" type="button" aria-label="Pause or play">&#10074;&#10074;</button>
-      <button class="iconbtn" id="tunebtn" type="button">Tune</button>
-      <button class="iconbtn" id="staticbtn" type="button">Cards</button>
-      <button class="iconbtn" id="loadbtn" type="button">Load data</button>
+      <button class="iconbtn" id="morebtn" type="button" aria-label="More" aria-expanded="false" aria-haspopup="true">&#8942;</button>
+      <div id="actionmenu" class="actionmenu">
+        <button class="iconbtn" id="tunebtn" type="button">Tune</button>
+        <button class="iconbtn" id="staticbtn" type="button">Cards</button>
+        <button class="iconbtn" id="loadbtn" type="button">Load data</button>
+      </div>
     </div>
   </header>
   <div class="tapzone left" id="tzl" aria-hidden="true"></div>

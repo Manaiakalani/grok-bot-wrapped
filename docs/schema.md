@@ -42,7 +42,7 @@ See `examples/sample-data.json` for a fictional document that passes the checks,
 
 ## Optional `theme`
 
-A `theme` object on the document, or a separate `theme.json`, changes presentation only. It is not required. The page also keeps a copy in `localStorage` when you use **Tune**.
+A `theme` object on the document, or a `theme.json` you import from **Tune**, changes presentation only. It is not required. The page also keeps a copy in `localStorage` when you use **Tune**. It does not fetch `theme.json` unless the page includes `<link rel="wrapped-theme" href="theme.json">`.
 
 | Field | Notes |
 |---|---|

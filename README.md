@@ -117,9 +117,9 @@ python3 scripts/export_cards.py examples/sample-data.json out/cards
 
 **Tune** opens a panel. The choices are a theme preset (Night, Tide, Ember, Dawn, Paper), light or dark, an accent color, a display font (Unbounded, Archivo Black, or Albert Sans), the name, title, and personality label, which slides appear and in what order, which stats sit on the summary card, the export shape (9:16, 1:1, or 16:9), soundtrack on or off, tempo (90, 120, or 150 BPM), a full, soft, or minimal arrangement, reduced motion, and whether the page opens as a story or as cards.
 
-Apply stores them in this browser only (`localStorage`). **Export theme.json** downloads the same object. **Import** reads one back. A `theme` object inside `data.json` is the starting point, and a `theme.json` file next to the page is read when the page is served over http. Anything you apply locally wins. See [examples/theme.example.json](examples/theme.example.json).
+Apply stores them in this browser only (`localStorage`). **Export theme.json** downloads the same object. **Import** reads one back. A `theme` object inside `data.json` is the starting point. The page does not request `theme.json` on its own. To load one automatically, add `<link rel="wrapped-theme" href="theme.json">` and make sure that file exists. Anything you apply locally wins. See [examples/theme.example.json](examples/theme.example.json).
 
-Long names wrap instead of clipping. Share cards are drawn at the export pixel size, not photographed off the screen, so they stay sharp. Square and 16:9 cards keep the full 9:16 composition, centered, so type is not cut off.
+Headlines break between words. A word breaks internally only when that one word is wider than the line. Share cards are drawn at the export pixel size. 9:16, 1:1, and 16:9 each have their own layout.
 
 ## Privacy
 
