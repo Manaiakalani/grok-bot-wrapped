@@ -18,9 +18,11 @@
   <div id="progress" role="progressbar" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1" aria-label="Story progress"></div>
   <header id="topbar">
     <div class="brand"><span class="dot" aria-hidden="true"></span><span id="brandtxt">Grok Bot Wrapped</span></div>
-    <div style="display:flex;gap:6px">
+    <div class="top-actions">
       <button class="iconbtn eq off" id="mutebtn" type="button" aria-label="Turn sound on" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
       <button class="iconbtn" id="playpause" type="button" aria-label="Pause or play">&#10074;&#10074;</button>
+      <button class="iconbtn" id="tunebtn" type="button">Tune</button>
+      <button class="iconbtn" id="staticbtn" type="button">Cards</button>
       <button class="iconbtn" id="loadbtn" type="button">Load data</button>
     </div>
   </header>
@@ -62,16 +64,57 @@
     <div class="gt">Press play<br>on your year</div>
     <button class="playbig" id="gateplay" type="button" aria-label="Play with sound"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
     <div class="gs">An original soundtrack, generated live in your browser and synced to every slide.</div>
-    <div class="gatebtns"><button class="btn ghost" id="gatemute" type="button">Play muted</button></div>
+    <div class="gatebtns"><button class="btn ghost" id="gatemute" type="button">Play muted</button><button class="btn ghost" id="gatestatic" type="button">View as cards</button></div>
   </div>
   <div id="loader">Loading your year&hellip;</div>
   <div id="drop"><div><h2>Drop a data.json here</h2><p class="sub">Or use the Load data button. Nothing leaves your browser.</p></div></div>
   <input id="file" type="file" accept="application/json,.json" hidden>
 </div>
 <script id="wrapped-data" type="application/json">/*__WRAPPED_DATA__*/null</script>
+<div id="gallery" hidden>
+  <header class="gallery-bar">
+    <strong>Static cards</strong>
+    <div>
+      <button type="button" class="btn" id="gallery-zip">Download ZIP</button>
+      <button type="button" class="btn ghost" id="gallery-back">Back to story</button>
+    </div>
+  </header>
+  <div id="gallery-grid"></div>
+</div>
+<div id="customize" hidden role="dialog" aria-modal="true" aria-labelledby="set-heading">
+  <form class="tune">
+    <h2 id="set-heading">Customize</h2>
+    <label>Preset <select id="set-preset"><option value="night">Night</option><option value="tide">Tide</option><option value="ember">Ember</option><option value="dawn">Dawn</option><option value="paper">Paper</option></select></label>
+    <label>Mode <select id="set-mode"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+    <label>Accent <input id="set-accent" type="color" value="#ffd23f"></label>
+    <label>Display font <select id="set-font"><option value="unbounded">Unbounded</option><option value="archivo">Archivo Black</option><option value="albert">Albert Sans</option></select></label>
+    <label>Name <input id="set-name" type="text" maxlength="80" placeholder="Shown on the title"></label>
+    <label>Title <input id="set-title" type="text" maxlength="80" placeholder="Grok Bot Wrapped"></label>
+    <label>Personality label <input id="set-persona" type="text" maxlength="80" placeholder="Leave blank to compute it"></label>
+    <fieldset><legend>Slides</legend><div id="set-slides" class="checks"></div></fieldset>
+    <fieldset><legend>Summary stats</legend><div id="set-stats" class="checks"></div></fieldset>
+    <label>Export shape <select id="set-aspect"><option value="9:16">9:16 story</option><option value="1:1">1:1 square</option><option value="16:9">16:9</option></select></label>
+    <label>Opening view <select id="set-view"><option value="story">Story</option><option value="static">Static cards</option></select></label>
+    <label class="checkline"><input id="set-sound" type="checkbox"> Soundtrack</label>
+    <label>Tempo <select id="set-tempo"><option value="90">90 BPM</option><option value="120">120 BPM</option><option value="150">150 BPM</option></select></label>
+    <label>Style <select id="set-style"><option value="full">Full</option><option value="soft">Soft</option><option value="minimal">Minimal</option></select></label>
+    <label class="checkline"><input id="set-reduced" type="checkbox"> Reduced motion</label>
+    <div class="tune-actions">
+      <button type="button" class="btn" id="set-apply">Apply</button>
+      <button type="button" class="btn ghost" id="set-export">Export theme.json</button>
+      <label class="btn ghost">Import<input id="set-import" type="file" accept="application/json,.json" hidden></label>
+      <button type="button" class="btn ghost" id="set-reset">Reset</button>
+      <button type="button" class="btn ghost" id="set-close">Close</button>
+    </div>
+  </form>
+</div>
 <script src="../examples/sample-data.js"></script>
+<script src="js/zip.js"></script>
+<script src="js/settings.js"></script>
 <script src="js/gif.js"></script>
+<script src="js/gallery.js"></script>
 <script src="js/story.js"></script>
 <script src="js/clips.js"></script>
+<script src="js/panel.js"></script>
 </body>
 </html>

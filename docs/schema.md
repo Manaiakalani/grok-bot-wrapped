@@ -39,3 +39,25 @@ Optional sections are omitted from the story when they are missing or empty. The
 `scripts/build_data.py` checks this shape's privacy rules before it writes. `scripts/build_html.py` refuses to embed a file that fails them.
 
 See `examples/sample-data.json` for a fictional document that passes the checks, and `examples/extra.example.json` plus `examples/github.example.json` for the optional sections.
+
+## Optional `theme`
+
+A `theme` object on the document, or a separate `theme.json`, changes presentation only. It is not required. The page also keeps a copy in `localStorage` when you use **Tune**.
+
+| Field | Notes |
+|---|---|
+| `preset` | `night`, `tide`, `ember`, `dawn`, or `paper` |
+| `mode` | `dark` or `light` |
+| `accent` | `#RRGGBB`, or empty to keep each slide’s own accent |
+| `font` | `unbounded`, `archivo`, or `albert` |
+| `displayName`, `title`, `personality` | Overrides. Empty means “use the data” or, for personality, “compute it” |
+| `slides` | Ids to show, in order. Unknown ids are ignored |
+| `summaryStats` | `bots`, `messages`, `you`, `streak`, `words`, `days`, `prs`, `updates` |
+| `aspect` | `9:16`, `1:1`, or `16:9` |
+| `sound` | `true` or `false` |
+| `tempo` | Beats per minute, clamped to 70–160. The panel offers 90, 120, and 150 |
+| `style` | `full`, `soft`, or `minimal` |
+| `reduced` | Skip wipes, pulses, and count-up motion |
+| `view` | `story` or `static` |
+
+`examples/theme.example.json` is a full object. Strings in a theme are still scrubbed for emails, IP addresses, and hostnames when they pass through `build_data.py`.

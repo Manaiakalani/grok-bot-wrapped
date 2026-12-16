@@ -46,3 +46,5 @@ A slide change plays a whoosh and a low impact, and the music bus ducks about 4 
 **Save slide** and **Save summary** are 1080×1920 PNGs from `drawCard`. The chevron saves a GIF (540×960, the contour field drifting) or a video (720×1280) when `MediaRecorder` can encode one. If sound is already on, the video can include the soundtrack tap.
 
 `?card=N` and `?card=summary` replace the page with the PNG, for a headless screenshot. `?slide=N&still=1` is the settled slide, with animation loops stopped.
+
+`?static=1` skips motion and audio and lays every card out in a scrolling gallery. `scripts/export_cards.py` does the same headlessly and writes the PNGs. **Tune** stores presentation choices in `localStorage` and in an exported `theme.json`. The fields are listed in `docs/schema.md`.

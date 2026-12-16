@@ -1,0 +1,17 @@
+{
+  "preset": "night",
+  "mode": "dark",
+  "accent": "#FFD23F",
+  "font": "unbounded",
+  "displayName": "",
+  "title": "",
+  "personality": "",
+  "slides": ["intro", "crew", "topbots", "messages", "streak", "projects", "wins", "github", "rhythm", "busiest", "clock", "phrases", "moments", "persona", "summary"],
+  "summaryStats": ["bots", "messages", "you", "streak", "prs", "updates"],
+  "aspect": "9:16",
+  "sound": true,
+  "tempo": 120,
+  "style": "full",
+  "reduced": false,
+  "view": "story"
+}

@@ -6,7 +6,8 @@ const fmt = n => (n==null ? '' : Number(n).toLocaleString('en-US'));
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const Q = new URLSearchParams(location.search);
-const RM = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || Q.get('motion') === 'reduce';
+const motionQuery = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || Q.get('motion') === 'reduce';
+let RM = motionQuery || !!(window.WrappedSettings && WrappedSettings.get().reduced);
 if (RM) document.documentElement.classList.add('rm');
 const STILL = Q.has('still');
 
@@ -29,8 +30,20 @@ const THEMES = {
   summary:  { base:'#0A0818', field:'#3B1E8F', accent:'#FF3FA4', motif:'globe' },
 };
 const FALLBACK = Object.values(THEMES);
-const themeFor = (id, i) => THEMES[id] || FALLBACK[i % FALLBACK.length];
-const SLIDE_MS = 8000, BPM = 120, BEAT = 60 / BPM, STEP = BEAT / 4;
+function themeFor(id, i){
+  const base = Object.assign({}, THEMES[id] || FALLBACK[i % FALLBACK.length]);
+  const s = window.WrappedSettings && WrappedSettings.get();
+  if (!s) return base;
+  const fields = { tide:'#0E6E6A', ember:'#C2410C', dawn:'#5B3DF5', paper:'#C8B8A4' };
+  if (fields[s.preset]) base.field = fields[s.preset];
+  if (s.accent) base.accent = s.accent;
+  return base;
+}
+let SLIDE_MS = 8000, BPM = 120, BEAT = 60 / BPM, STEP = BEAT / 4;
+function applyTempo(bpm){
+  BPM = bpm; BEAT = 60 / bpm; STEP = BEAT / 4; SLIDE_MS = Math.round(8000 * (120 / bpm));
+}
+if (window.WrappedSettings) applyTempo(WrappedSettings.tempo());
 
 let D = null, slides = [], idx = 0, playing = false, elapsed = 0, lastTick = performance.now();
 let started = false, gateOpen = true;
@@ -140,7 +153,10 @@ const Audio = {
   stab(t, notes){ this.chord(t, notes, .9, 'stab'); this.sing(t, 76, .7, 1, 'ah'); },
   /* scheduler */
   scheduleStep(s, t){
-    const a = ARR[this.slideId] || ARR.messages;
+    const a = Object.assign({}, ARR[this.slideId] || ARR.messages);
+    const style = window.WrappedSettings && WrappedSettings.style();
+    if (style === 'minimal') { a.drums = 0; a.arp = 0; a.bass = 0; a.chords = 'pad'; }
+    else if (style === 'soft') { a.drums = Math.min(a.drums || 0, 1); a.arp = 0; }
     const st = s % 16, bar = Math.floor(s / 16), chord = bar % 4;
     const beat = st % 4 === 0;
     if (a.drums >= 1 && (st === 0 || st === 8 || (a.drums >= 3 && st === 10))) this.kick(t, st === 10 ? .7 : 1);
@@ -203,10 +219,10 @@ function blobPath(ctx, cx, cy, R, t, seed, drive){
 }
 const field = (x, y, t, s) => Math.sin(x * 3.1 + t * .25 + s) + Math.sin(y * 2.6 - t * .2 + s * 1.3) + .7 * Math.sin((x + y) * 2.2 + t * .15) + .5 * Math.sin(Math.hypot(x - .5, y - .35) * 9 - t * .3);
 function contours(ctx, W, H, t, s, color){
-  const cols = 34, rows = Math.round(cols * H / W), cw = W / cols, ch = H / rows;
+  const cols = 24, rows = Math.round(cols * H / W), cw = W / cols, ch = H / rows;
   const vals = []; for (let j = 0; j <= rows; j++) { vals[j] = []; for (let i = 0; i <= cols; i++) vals[j][i] = field(i / cols, j / rows * 1.6, t, s); }
   ctx.lineWidth = 1.4; ctx.strokeStyle = color; ctx.beginPath();
-  const levels = []; for (let l = -2.6; l <= 2.6; l += .36) levels.push(l);
+  const levels = []; for (let l = -2.6; l <= 2.6; l += .48) levels.push(l);
   for (const L of levels) for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const v = [vals[j][i], vals[j][i+1], vals[j+1][i+1], vals[j+1][i]];
     const p = [[i*cw, j*ch], [(i+1)*cw, j*ch], [(i+1)*cw, (j+1)*ch], [i*cw, (j+1)*ch]];
@@ -345,6 +361,8 @@ function personality(d){
   if (t.lateNightUserMessages >= 20) traits.push('<b>' + fmt(t.lateNightUserMessages) + '</b> of your messages landed between midnight and 5 AM.');
   if (t.weekendSharePct <= 25) traits.push('Weekends stayed mostly yours: only <b>' + t.weekendSharePct + '%</b> of your messages came on Saturday or Sunday.');
   traits.push('<b>' + esc(b.weekday) + 's</b> were your busiest day, and you peaked around <b>' + hourLabel(peak) + '</b>.');
+  const customPersona = window.WrappedSettings && WrappedSettings.get().personality.trim();
+  if (customPersona) name = customPersona;
   return { name, tag, traits: traits.slice(0, 5) };
 }
 
@@ -386,11 +404,15 @@ function drawClock(cv, hours, peak){
 /* slide builders: slides whose data is missing are skipped */
 function buildSlides(d){
   const t = d.totals, b = d.busiest, out = [];
-  const yr = d.year, who = esc(d.owner && d.owner.name || 'Your');
+  const yr = d.year;
+  const rawName = (window.WrappedSettings && WrappedSettings.displayName(d)) || (d.owner && d.owner.name) || 'Your';
+  const who = esc(rawName);
+  const customTitle = window.WrappedSettings && WrappedSettings.get().title.trim();
+  const headline = customTitle ? esc(customTitle) : (who + '\'s<br><span class="grad">Grok Bot</span><br>Wrapped');
   const cov = d.coverage || {};
   out.push({ id:'intro', html:
     '<div class="kicker rise" style="--i:0">' + esc(cov.from ? dateLabel(cov.from) + ' – ' + dateLabel(cov.to) + ', ' + yr : yr) + '</div>' +
-    '<h1 class="rise" style="--i:1">' + who + '\'s<br><span class="grad">Grok Bot</span><br>Wrapped</h1>' +
+    '<h1 class="rise" style="--i:1">' + headline + '</h1>' +
     '<p class="lead rise" style="--i:2">A year of bots, builds and wins, told in numbers.</p>' +
     '<p class="sub rise" style="--i:3">Tap the right side to continue &rarr;</p>' });
 
@@ -505,7 +527,7 @@ function buildSlides(d){
 }
 function summaryHTML(d, P){
   const t = d.totals, g = d.github || {};
-  const cells = [
+  const cells = (window.WrappedSettings && WrappedSettings.summaryPairs(d, fmt)) || [
     [fmt(t.botsOnBox), 'bots on the team'],
     [fmt(t.messages), 'messages exchanged'],
     [fmt(t.userMessages), 'messages from you'],
@@ -513,9 +535,11 @@ function summaryHTML(d, P){
     g.authoredMerged ? [fmt(g.authoredMerged), 'PRs merged on GitHub'] : [fmt(t.userWords), 'words typed'],
     g.dependabotMergedInOwnedRepos ? [fmt(g.dependabotMergedInOwnedRepos), 'Dependabot updates merged'] : [fmt(t.activeDays), 'active days'],
   ];
-  return '<div class="kicker rise">' + esc(d.owner.name) + '\'s ' + d.year + ' · ' + esc(dateLabel(d.coverage.from)) + ' – ' + esc(dateLabel(d.coverage.to)) + '</div>' +
-    '<h2 class="rise" style="--i:1">Grok Bot Wrapped</h2>' +
-    '<div class="persona pop grad" style="font-size:clamp(32px,9vw,64px)">' + esc(P.name) + '</div>' +
+  const shown = (window.WrappedSettings && WrappedSettings.displayName(d)) || d.owner.name;
+  const product = (window.WrappedSettings && WrappedSettings.productTitle()) || 'Grok Bot Wrapped';
+  return '<div class="kicker rise">' + esc(shown) + '\'s ' + d.year + ' · ' + esc(dateLabel(d.coverage.from)) + ' – ' + esc(dateLabel(d.coverage.to)) + '</div>' +
+    '<h2 class="rise" style="--i:1">' + esc(product) + '</h2>' +
+    '<div class="persona pop grad" style="font-size:clamp(32px,9cqw,64px)">' + esc(P.name) + '</div>' +
     '<div class="summary">' + cells.map((c,i) => '<div class="card rise" style="--i:' + (i+2) + '"><div class="v">' + c[0] + '</div><div class="l">' + c[1] + '</div></div>').join('') + '</div>' +
     '<div class="chips rise" style="--i:8">' + (d.bots||[]).slice(0,3).map((b,i) => '<span class="chip">#' + (i+1) + ' ' + esc(b.name) + '</span>').join('') + '</div>' +
     '<p class="foot rise" style="--i:9">' + esc(d.coverage.note || '') + '</p>';
@@ -525,9 +549,11 @@ let pendingSwap = null, autoQueued = false, riserPlayed = false, lastTap = { x: 
 function render(){
   slidesEl.innerHTML = slides.map((s,i) => '<section class="slide" data-id="' + s.id + '" data-i="' + i + '"><div class="echo" aria-hidden="true">' + String(i+1).padStart(2,'0') + '</div>' + s.html + '</section>').join('');
   prog.innerHTML = slides.map(() => '<span><i></i></span>').join('');
-  $('#brandtxt').textContent = 'Grok Bot Wrapped ' + D.year;
-  $('#gatekick').textContent = (D.owner && D.owner.name ? D.owner.name + "'s " : '') + 'Grok Bot Wrapped ' + D.year;
-  document.title = (D.owner && D.owner.name ? D.owner.name + "'s " : '') + 'Grok Bot Wrapped ' + D.year;
+  const shown = (window.WrappedSettings && WrappedSettings.displayName(D)) || (D.owner && D.owner.name) || '';
+  const product = (window.WrappedSettings && WrappedSettings.productTitle()) || 'Grok Bot Wrapped';
+  $('#brandtxt').textContent = product + ' ' + D.year;
+  $('#gatekick').textContent = (shown ? shown + "'s " : '') + product + ' ' + D.year;
+  document.title = (shown ? shown + "'s " : '') + product + ' ' + D.year;
   const tk = 'Grok Bot Wrapped ' + D.year + '  &#10022;  ' + fmt(D.totals.messages) + ' messages  &#10022;  ' + fmt(D.totals.botsOnBox) + ' bots  &#10022;  soundtrack generated live in your browser  &#10022;  ';
   $('#tickertxt').innerHTML = tk + tk + tk + tk;
   go(0, { instant: true });
@@ -571,8 +597,7 @@ function go(i, opts={}){
   if (pendingSwap) { pendingSwap(); pendingSwap = null; }
   startWipe(x, y, th.accent);
   if (!wiping) { activate(i, from); return; }
-  // old content leaves now; the new slide appears when the wipe covers the stage
-  const old = slidesEl.querySelectorAll('.slide')[from]; if (old) { old.classList.add('leaving'); }
+  // Keep the current slide solid until the wipe is opaque, then reveal the next one.
   pendingSwap = () => { pendingSwap = null; activate(i, from); };
   setTimeout(() => { if (pendingSwap) { pendingSwap(); } }, 300);
 }
@@ -605,6 +630,7 @@ requestAnimationFrame(tick);
 /* gate: audio may only start from a user gesture */
 function startShow(withSound){
   if (started) return; started = true;
+  if (window.WrappedSettings && WrappedSettings.get().sound === false) withSound = false;
   if (Audio.init()) { try { Audio.ctx.resume(); } catch(e){} Audio.startClock(); Audio.setSlide(slides[idx] ? slides[idx].id : 'intro'); Audio.setMuted(!withSound); }
   if (!withSound) Audio.muted = true;
   updateMuteBtn();
@@ -784,7 +810,32 @@ async function drawCard(i){
   }
   ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = '600 28px ' + BODY; ctx.textAlign = 'center';
   ctx.fillText((d.coverage && d.coverage.note) || '', 540, 1850); ctx.textAlign = 'left';
-  return cv;
+  return finishCard(cv);
+}
+function finishCard(src){
+  const box = (window.WrappedSettings && WrappedSettings.aspectSize()) || { w: 1080, h: 1920 };
+  let out = src;
+  if (box.w !== src.width || box.h !== src.height) {
+    out = document.createElement('canvas');
+    out.width = box.w; out.height = box.h;
+    const o = out.getContext('2d');
+    o.imageSmoothingEnabled = true;
+    o.imageSmoothingQuality = 'high';
+    o.fillStyle = '#0a0818';
+    o.fillRect(0, 0, box.w, box.h);
+    const scale = Math.min(box.w / src.width, box.h / src.height);
+    const dw = Math.round(src.width * scale), dh = Math.round(src.height * scale);
+    o.drawImage(src, Math.round((box.w - dw) / 2), Math.round((box.h - dh) / 2), dw, dh);
+  }
+  if (window.WrappedSettings && WrappedSettings.get().mode === 'light') {
+    const lit = document.createElement('canvas');
+    lit.width = out.width; lit.height = out.height;
+    const c = lit.getContext('2d');
+    c.filter = 'invert(1) hue-rotate(180deg)';
+    c.drawImage(out, 0, 0);
+    return lit;
+  }
+  return out;
 }
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200); }
 async function saveSlide(i){
@@ -799,7 +850,11 @@ $('#savesummary').addEventListener('click', () => saveSlide(slides.findIndex(s =
 /* data loading: embedded JSON, then data.json next to the page, then a dropped/loaded file */
 function load(d){
   if (!d || !d.totals || (d.schema && d.schema !== 'grok-bot-wrapped/v1')) { toast('That file is not grok-bot-wrapped/v1 data'); return; }
-  D = d; slides = buildSlides(d); render(); $('#loader').style.display = 'none'; sizeFx();
+  D = d; window.__wrappedData = d;
+  if (window.WrappedSettings) WrappedSettings.applyDom();
+  slides = buildSlides(d);
+  if (window.WrappedSettings) slides = WrappedSettings.orderSlides(slides);
+  render(); $('#loader').style.display = 'none'; sizeFx();
   const q = Q;
   if (q.has('slide')) { const n = Math.max(0, Math.min(slides.length-1, Number(q.get('slide')) - 1)); go(n, { instant: true }); }
   if (q.has('nogate') || q.has('slide') || q.has('still') || q.has('card')) { started = true; gateOpen = false; $('#gate').classList.add('gone'); if (!q.has('still')) { playing = !q.has('slide'); } updatePlayBtn(); }
@@ -811,8 +866,18 @@ function load(d){
   }
   if (q.has('still')) { playing = false; updatePlayBtn(); document.querySelectorAll('.rise,.pop,.pod .col,.kc,.rrow,.prow,.win,.card,.chip,.trait,.fill,.chart .bar i').forEach(e => { e.style.animation = 'none'; }); slidesEl.querySelectorAll('[data-count]').forEach(e => { e.textContent = fmt(Number(e.dataset.count)); });
     const cur = slidesEl.querySelector('.slide.active'); if (cur) cur.classList.add('settled'); drawBg(performance.now()); }
+  const wantStatic = q.has('static') || (window.WrappedSettings && WrappedSettings.get().view === 'static');
+  if (wantStatic) {
+    playing = false; gateOpen = false; const gate = $('#gate'); if (gate) gate.classList.add('gone'); updatePlayBtn();
+    if (window.WrappedGallery) WrappedGallery.open();
+    return;
+  }
   requestAnimationFrame(bgLoop);
 }
+window.WrappedRuntime = {
+  setTempo: applyTempo,
+  setReduced(v){ RM = !!(motionQuery || v); document.documentElement.classList.toggle('rm', RM); }
+};
 window.WrappedApp = { load, drawCard, go: i => { playing = false; updatePlayBtn(); go(i); }, start: startShow, audio: Audio, slideCount: () => slides.length, slideIds: () => slides.map(s => s.id), current: () => idx };
 $('#loadbtn').addEventListener('click', () => $('#file').click());
 $('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) f.text().then(t => { try { load(JSON.parse(t)); } catch (err) { toast('That file is not valid JSON'); } }); });
@@ -824,11 +889,15 @@ function showEmpty(){
   const b = $('#empty-load'); if (b) b.addEventListener('click', () => $('#file').click());
 }
 (function start(){
-  if (STILL) document.documentElement.classList.add('still');
-  const embedded = $('#wrapped-data').textContent.trim();
-  try { const d = JSON.parse(embedded); if (d && d.totals) { load(d); return; } } catch(e) {}
-  const fail = () => { if (window.WRAPPED_SAMPLE && window.WRAPPED_SAMPLE.totals) load(window.WRAPPED_SAMPLE); else showEmpty(); };
-  if (location.protocol === 'file:') { fail(); return; }
-  fetch('data.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject()).then(load).catch(fail);
+  const boot = () => {
+    if (STILL) document.documentElement.classList.add('still');
+    const embedded = $('#wrapped-data').textContent.trim();
+    try { const d = JSON.parse(embedded); if (d && d.totals) { load(d); return; } } catch(e) {}
+    const fail = () => { if (window.WRAPPED_SAMPLE && window.WRAPPED_SAMPLE.totals) load(window.WRAPPED_SAMPLE); else showEmpty(); };
+    if (location.protocol === 'file:') { fail(); return; }
+    fetch('data.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject()).then(load).catch(fail);
+  };
+  if (window.WrappedSettings && WrappedSettings.ready) WrappedSettings.ready.then(boot);
+  else boot();
 })();
 })()

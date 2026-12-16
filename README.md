@@ -97,7 +97,29 @@ Press `M`, or the meter button, to mute. Hold a slide to pause; the bed drops qu
 - `S` saves a PNG, `G` a GIF, `V` a video.
 - Add `?slide=4&still=1` to open a slide with motion finished, and no play gate. Add `?card=4` or `?card=summary` for a bare share card. Add `?motion=reduce` for the reduced-motion cut.
 
-Reduced motion, from the system setting or that query, drops the wipes, the letter wave, the pulses, and the confetti. Slides crossfade, numbers appear whole, and the beat clock still keeps time. Sound still waits for a tap.
+Reduced motion, from the system setting, the customize panel, or that query, drops the wipes, the letter wave, the pulses, and the confetti. Slides crossfade, numbers appear whole, and the beat clock still keeps time. Sound still waits for a tap.
+
+## Static cards
+
+**View as cards** on the play screen, **Cards** in the top bar, or `?static=1` turns the story into a scrollable gallery. There is no animation and no audio. Each card is the share image, including the summary. Download one PNG, or **Download ZIP** for the set.
+
+The same pictures can be written from the command line, with no window:
+
+```bash
+pip install playwright
+playwright install chromium
+python3 scripts/export_cards.py examples/sample-data.json out/cards
+```
+
+`out/cards` gets `01-intro.png`, one file per slide, and `summary.png`. Pass a `data.json` or an HTML file you already built.
+
+## Customize
+
+**Tune** opens a panel. The choices are a theme preset (Night, Tide, Ember, Dawn, Paper), light or dark, an accent color, a display font (Unbounded, Archivo Black, or Albert Sans), the name, title, and personality label, which slides appear and in what order, which stats sit on the summary card, the export shape (9:16, 1:1, or 16:9), soundtrack on or off, tempo (90, 120, or 150 BPM), a full, soft, or minimal arrangement, reduced motion, and whether the page opens as a story or as cards.
+
+Apply stores them in this browser only (`localStorage`). **Export theme.json** downloads the same object. **Import** reads one back. A `theme` object inside `data.json` is the starting point, and a `theme.json` file next to the page is read when the page is served over http. Anything you apply locally wins. See [examples/theme.example.json](examples/theme.example.json).
+
+Long names wrap instead of clipping. Share cards are drawn at the export pixel size, not photographed off the screen, so they stay sharp. Square and 16:9 cards keep the full 9:16 composition, centered, so type is not cut off.
 
 ## Privacy
 
