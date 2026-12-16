@@ -2,7 +2,7 @@
 
 `data.json` is aggregates. It does not contain message transcripts. The only strings taken from what you typed are the short repeated phrases in `phrases`, and those are filtered.
 
-Optional sections are omitted from the story when they are missing or empty. The GitHub slide, projects, wins, and moments appear only when their data is present.
+Optional sections are omitted from the story when they are missing or empty. The GitHub slide, projects, wins, moments, and the time-and-money estimate appear only when their data is present.
 
 | Field | Type | Notes |
 |---|---|---|
@@ -35,6 +35,7 @@ Optional sections are omitted from the story when they are missing or empty. The
 | `projects[]` | optional | `{name, bots[], detail, stat, statLabel}` |
 | `wins[]` | optional | `{value, label, detail, source}` |
 | `moments[]` | optional | `{title, text, date}` |
+| `savings` | optional | An estimate of time and money. See below. The slide is hidden when this is missing or empty |
 
 `scripts/build_data.py` checks this shape's privacy rules before it writes. `scripts/build_html.py` refuses to embed a file that fails them.
 
@@ -52,7 +53,7 @@ A `theme` object on the document, or a `theme.json` you import from **Tune**, ch
 | `font` | `unbounded`, `archivo`, or `albert` |
 | `displayName`, `title`, `personality` | Overrides. Empty means “use the data” or, for personality, “compute it” |
 | `slides` | Ids to show, in order. Unknown ids are ignored |
-| `summaryStats` | `bots`, `messages`, `you`, `streak`, `words`, `days`, `prs`, `updates` |
+| `summaryStats` | `bots`, `messages`, `you`, `streak`, `hours`, `words`, `days`, `prs`, `updates`. `hours` is “hours saved, estimated”, and it appears only when `savings` has time |
 | `aspect` | `9:16`, `1:1`, or `16:9` |
 | `sound` | `true` or `false` |
 | `tempo` | Beats per minute, clamped to 70–160. The panel offers 90, 120, and 150 |
@@ -61,3 +62,36 @@ A `theme` object on the document, or a `theme.json` you import from **Tune**, ch
 | `view` | `story` or `static` |
 
 `examples/theme.example.json` is a full object. Strings in a theme are still scrubbed for emails, IP addresses, and hostnames when they pass through `build_data.py`.
+
+## Optional `savings`
+
+This is an estimate you write yourself. The builder does not invent hours from the chat index. Put it in `data.json`, or pass it through `--extra`.
+
+```json
+"savings": {
+  "time": {
+    "breakdown": [
+      {"label": "Pages drafted", "count": 12, "minutesEach": 25}
+    ]
+  },
+  "money": {
+    "currency": "USD",
+    "breakdown": [
+      {"label": "A stand-in rate", "amount": 100}
+    ]
+  },
+  "assumptions": [
+    "Each page stands in for 25 minutes of drafting."
+  ]
+}
+```
+
+- `time.hours` is optional. When it is omitted, the total is `count × minutesEach / 60`, summed across `time.breakdown`.
+- When `time.hours` is set and `breakdown` is empty, that number is the total.
+- Leave `money` out, or turn it off in **Tune**, and the money half of the slide disappears.
+- Leave `savings` out and the slide disappears.
+- `assumptions` is a list of short single-line sentences. They show under **How we estimated**.
+- **Tune** can change minutes-per-item. Those edits stay in this browser and override `minutesEach` for the total and the bars.
+- The summary card can show **Hours saved** if you check that stat. It is off until you turn it on.
+
+`examples/extra.example.json` has a starter block. The numbers in `examples/sample-data.json` are fictional.

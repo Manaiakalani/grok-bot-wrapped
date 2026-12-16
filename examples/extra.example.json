@@ -23,6 +23,22 @@
       "date": "Oct 2"
     }
   ],
+  "savings": {
+    "time": {
+      "breakdown": [
+        {"label": "Pages drafted", "count": 12, "minutesEach": 25}
+      ]
+    },
+    "money": {
+      "currency": "USD",
+      "breakdown": [
+        {"label": "A stand-in rate", "amount": 100}
+      ]
+    },
+    "assumptions": [
+      "Replace these with your own minutes and rates. Leave money out to hide that half."
+    ]
+  },
   "routines": {
     "confirmed": [
       {"name": "Morning check-in", "bot": "Harbor", "schedule": "Weekdays 8:00 AM"}

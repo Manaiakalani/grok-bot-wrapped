@@ -25,6 +25,29 @@
     document.querySelectorAll("[data-stat]").forEach(function (box) {
       box.checked = s.summaryStats.indexOf(box.dataset.stat) >= 0;
     });
+    var money = $("set-money");
+    if (money) money.checked = s.showSavingsMoney !== false;
+    var minutes = $("set-minutes");
+    var savingsBox = $("set-savings");
+    if (minutes && savingsBox) {
+      minutes.innerHTML = "";
+      var rows = ((((window.__wrappedData || {}).savings || {}).time || {}).breakdown) || [];
+      savingsBox.hidden = !rows.length;
+      rows.forEach(function (row) {
+        if (!row || !row.label) return;
+        var label = document.createElement("label");
+        label.textContent = row.label + " (minutes each)";
+        var input = document.createElement("input");
+        input.type = "number";
+        input.min = "1";
+        input.max = "1440";
+        input.step = "1";
+        input.dataset.minutes = row.label;
+        input.value = s.savingsMinutes && s.savingsMinutes[row.label] != null ? s.savingsMinutes[row.label] : row.minutesEach;
+        label.appendChild(input);
+        minutes.appendChild(label);
+      });
+    }
   }
 
   function read() {
@@ -51,7 +74,18 @@
       tempo: Number($("set-tempo").value),
       style: $("set-style").value,
       reduced: $("set-reduced").checked,
-      view: $("set-view").value
+      view: $("set-view").value,
+      showSavingsMoney: $("set-money") ? $("set-money").checked : true,
+      savingsMinutes: (function () {
+        var out = {};
+        var rows = ((((window.__wrappedData || {}).savings || {}).time || {}).breakdown) || [];
+        document.querySelectorAll("[data-minutes]").forEach(function (input) {
+          var original = rows.filter(function (row) { return row && row.label === input.dataset.minutes; })[0];
+          var value = Number(input.value);
+          if (!original || Number(original.minutesEach) !== value) out[input.dataset.minutes] = value;
+        });
+        return out;
+      })()
     };
   }
 
@@ -76,7 +110,7 @@
       slidesBox.appendChild(label);
     });
     var statsBox = $("set-stats");
-    [["bots", "Bots"], ["messages", "Messages"], ["you", "From you"], ["streak", "Streak"], ["words", "Words"], ["days", "Active days"], ["prs", "Pull requests"], ["updates", "Dependency updates"]].forEach(function (pair) {
+    [["bots", "Bots"], ["messages", "Messages"], ["you", "From you"], ["streak", "Streak"], ["hours", "Hours saved"], ["words", "Words"], ["days", "Active days"], ["prs", "Pull requests"], ["updates", "Dependency updates"]].forEach(function (pair) {
       var label = document.createElement("label");
       label.innerHTML = "<input type=\"checkbox\" data-stat=\"" + pair[0] + "\"> " + pair[1];
       statsBox.appendChild(label);

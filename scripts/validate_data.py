@@ -79,4 +79,29 @@ def validate(data: dict) -> list[str]:
         labels = [m.get("month") for m in months]
         if any(label not in MONTHS for label in labels):
             problems.append("unknown month label")
+    savings = data.get("savings")
+    if savings is not None:
+        if not isinstance(savings, dict):
+            problems.append("savings must be an object")
+        else:
+            time = savings.get("time")
+            if time is not None:
+                if not isinstance(time, dict):
+                    problems.append("savings.time must be an object")
+                else:
+                    if "hours" in time and not isinstance(time.get("hours"), (int, float)):
+                        problems.append("savings.time.hours must be a number")
+                    for i, row in enumerate(time.get("breakdown") or []):
+                        if not isinstance(row, dict) or not str(row.get("label") or "").strip():
+                            problems.append(f"savings.time.breakdown.{i} needs a label")
+                        elif not isinstance(row.get("count"), (int, float)) or not isinstance(row.get("minutesEach"), (int, float)):
+                            problems.append(f"savings.time.breakdown.{i} needs count and minutesEach")
+            money = savings.get("money")
+            if money is not None:
+                if not isinstance(money, dict):
+                    problems.append("savings.money must be an object")
+                elif "amount" in money and not isinstance(money.get("amount"), (int, float)):
+                    problems.append("savings.money.amount must be a number")
+            if "assumptions" in savings and not isinstance(savings.get("assumptions"), list):
+                problems.append("savings.assumptions must be a list of strings")
     return problems

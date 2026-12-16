@@ -38,6 +38,19 @@ def _playwright_importable() -> bool:
         return False
 
 
+class SavingsMathTests(unittest.TestCase):
+    def test_sample_hours_come_from_the_breakdown(self):
+        import json
+        data = json.loads((ROOT / "examples" / "sample-data.json").read_text(encoding="utf-8"))
+        time = data["savings"]["time"]
+        self.assertNotIn("hours", time)
+        hours = sum(row["count"] * row["minutesEach"] / 60 for row in time["breakdown"])
+        money = sum(row["amount"] for row in data["savings"]["money"]["breakdown"])
+        self.assertEqual(hours, 54)
+        self.assertEqual(money, 1380)
+        self.assertTrue(data["savings"]["assumptions"])
+
+
 class LayoutRegressionTests(unittest.TestCase):
     def test_headlines_topbar_and_shaped_cards(self):
         if shutil.which("playwright") is None and not _playwright_importable():
@@ -60,7 +73,7 @@ class LayoutRegressionTests(unittest.TestCase):
             page.goto(html.resolve().as_uri() + "?still=1&slide=1", wait_until="load")
             page.wait_for_selector(".slide.active h1 .kw")
             ids = page.evaluate("() => window.WrappedApp.slideIds()")
-            for slide_id in ("projects", "wins", "phrases", "moments", "persona", "summary"):
+            for slide_id in ("projects", "wins", "phrases", "moments", "persona", "savings", "summary"):
                 page.evaluate("(i) => window.WrappedApp.go(i)", ids.index(slide_id))
                 page.wait_for_timeout(40)
                 broken = page.evaluate(WORD_BREAKS)
@@ -70,6 +83,32 @@ class LayoutRegressionTests(unittest.TestCase):
             page.evaluate("(i) => window.WrappedApp.go(i)", ids.index("projects"))
             detail = page.evaluate("() => document.querySelector('.slide.active .pd').textContent")
             self.assertIn("illustrated pages", detail)
+            page.evaluate("(i) => window.WrappedApp.go(i)", ids.index("savings"))
+            page.wait_for_timeout(40)
+            estimate = page.evaluate(
+                """() => {
+                  const view = window.WrappedSettings.savingsView(window.__wrappedData);
+                  const text = document.querySelector('.slide.active').innerText;
+                  return { hours: view.hours, money: view.money && view.money.amount, text: text, ids: window.WrappedApp.slideIds() };
+                }"""
+            )
+            self.assertEqual(estimate["hours"], 54)
+            self.assertEqual(estimate["money"], 1380)
+            self.assertIn("how we estimated", estimate["text"].lower())
+            self.assertIn("hours saved, an estimate", estimate["text"])
+            self.assertLess(estimate["ids"].index("savings"), estimate["ids"].index("summary"))
+            hidden = page.evaluate(
+                """() => {
+                  window.WrappedSettings.save({ showSavingsMoney: false });
+                  const view = window.WrappedSettings.savingsView(window.__wrappedData);
+                  const empty = window.WrappedSettings.savingsView({ totals: {} });
+                  window.WrappedSettings.reset();
+                  return { money: view.money, empty: empty };
+                }"""
+            )
+            self.assertIsNone(hidden["money"])
+            self.assertIsNone(hidden["empty"])
+            self.assertEqual(page.evaluate(WORD_BREAKS), [])
             brand = page.evaluate(BRAND)
             self.assertLessEqual(brand["overflow"], 1, brand)
             self.assertNotEqual(brand["more"], "none")

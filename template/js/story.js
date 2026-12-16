@@ -27,6 +27,7 @@ const THEMES = {
   phrases:  { base:'#160B2B', field:'#7B2CBF', accent:'#5EEAD4', motif:'blobs' },
   moments:  { base:'#1A0F05', field:'#B5651D', accent:'#FDE68A', motif:'film' },
   persona:  { base:'#12061F', field:'#8B1FA9', accent:'#FFD23F', motif:'blobs' },
+  savings:  { base:'#12160A', field:'#3F6212', accent:'#FDE047', motif:'tiles' },
   summary:  { base:'#0A0818', field:'#3B1E8F', accent:'#FF3FA4', motif:'globe' },
 };
 const FALLBACK = Object.values(THEMES);
@@ -74,6 +75,7 @@ const ARR = {
   phrases:  { drums:1, bass:1, chords:'pad',  arp:0, vocal:1, vowel:'eh' },
   moments:  { drums:1, bass:0, chords:'pad',  arp:0, vocal:1, vowel:'oh' },
   persona:  { drums:2, bass:1, chords:'pad',  arp:1, vocal:1, vowel:'ah' },
+  savings:  { drums:2, bass:1, chords:'pad',  arp:1, vocal:1, vowel:'oh' },
   summary:  { drums:3, bass:1, chords:'stab', arp:1, vocal:1, vowel:'ah' },
 };
 const MEL = { // vocal melody in scale degrees of A minor pentatonic, one per eighth note (8 per bar), null = rest
@@ -375,10 +377,11 @@ function personality(d){
 }
 
 function countUp(el){
-  if (STILL) { el.textContent = fmt(Number(el.dataset.count)); return; }
+  const paint = n => (el.dataset.hours && window.WrappedSettings) ? WrappedSettings.formatHours(n) : fmt(Math.round(n));
+  if (STILL) { el.textContent = paint(Number(el.dataset.count)); return; }
   const target = Number(el.dataset.count); if (!isFinite(target)) return;
   const dur = RM ? 1 : 1300, t0 = performance.now();
-  const step = now => { const p = Math.min(1, (now - t0) / dur); const e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(Math.round(target * e)); if (p < 1 && el.isConnected) requestAnimationFrame(step); };
+  const step = now => { const p = Math.min(1, (now - t0) / dur); const e = 1 - Math.pow(1 - p, 3); el.textContent = paint(target * e); if (p < 1 && el.isConnected) requestAnimationFrame(step); };
   el.textContent = '0'; requestAnimationFrame(step);
 }
 function rankRow(n, name, val, max){ return '<div style="--k:' + n + '" class="rrow ' + (n===1 ? 'top' : '') + '"><div class="n">' + n + '</div><div class="name">' + esc(name) + '<div class="track"><i class="fill" style="--w:' + Math.max(4, Math.round(100*val/Math.max(1,max))) + '%"></i></div></div><div class="val">' + fmt(val) + '</div></div>'; }
@@ -529,6 +532,26 @@ function buildSlides(d){
     '<div class="persona pop grad">' + esc(P.name) + '</div>' +
     '<p class="lead rise" style="--i:2">' + esc(P.tag) + '</p>' +
     '<div class="traits">' + P.traits.map((x,i) => '<div class="trait rise" style="--i:' + (i+3) + '"><i></i><span>' + x + '</span></div>').join('') + '</div>' });
+
+  const saved = window.WrappedSettings && WrappedSettings.savingsView(d);
+  if (saved) {
+    const maxH = Math.max(1, ...saved.rows.map(r => r.hours));
+    const bars = saved.rows.map((r, i) =>
+      '<div class="sbar rise" style="--i:' + (i + 3) + '"><div class="sbar-top"><span>' + esc(r.label) + '</span><b>' + WrappedSettings.formatHours(r.hours) + ' h</b></div><i style="--w:' + Math.max(4, Math.round(100 * r.hours / maxH)) + '%"></i><span class="sbar-meta">' + fmt(r.count) + ' × ' + r.minutesEach + ' min</span></div>'
+    ).join('');
+    const money = saved.money
+      ? '<div class="cards rise" style="--i:6"><div class="card"><div class="v">' + esc(WrappedSettings.formatMoney(saved.money.amount, saved.money.currency)) + '</div><div class="l">estimated value</div></div>' +
+        saved.money.breakdown.slice(0, 3).map(row => '<div class="card"><div class="v">' + esc(WrappedSettings.formatMoney(row.amount, saved.money.currency)) + '</div><div class="l">' + esc(row.label) + '</div></div>').join('') + '</div>'
+      : '';
+    const assumptions = saved.assumptions.length ? saved.assumptions.map(esc).join(' ') : 'Counted items times the minutes you assign to each one.';
+    out.push({ id:'savings', html:
+      '<div class="kicker rise">Estimate</div>' +
+      '<h2 class="rise" style="--i:1">' + (saved.money ? 'Time and money saved' : 'Time saved') + '</h2>' +
+      (saved.hours > 0 ? '<div class="hero small pop" data-count="' + saved.hours + '" data-hours="1">0</div><p class="lead rise" style="--i:2">hours saved, an estimate</p>' : '') +
+      (bars ? '<div class="sbars">' + bars + '</div>' : '') +
+      money +
+      '<p class="estimate rise" style="--i:8"><b>How we estimated</b>' + assumptions + '</p>' });
+  }
 
   out.push({ id:'summary', summary:true, html: summaryHTML(d, P) });
   return out;
@@ -753,6 +776,21 @@ function cardModel(d, s){
     case 'phrases': return { kicker: 'Your catchphrases', title: ['Short, and to', 'the point'], ranks: d.phrases.slice(0,6).map(p => ({name:'\u201c' + p.text + '\u201d', value:p.count})) };
     case 'moments': return { kicker: 'Memorable moments', title: ['Remember when\u2026'], rows: d.moments.slice(0,4).map(m => ({stat:m.date, name:m.title, detail:m.text})) };
     case 'persona': return { kicker: 'Your Grok Bot personality', persona: P.name, lead: P.tag, traits: P.traits.map(x => x.replace(/<[^>]+>/g, '')) };
+    case 'savings': {
+      const v = window.WrappedSettings && WrappedSettings.savingsView(d);
+      if (!v) return { kicker: 'Estimate', title: ['Time saved'] };
+      const footnote = 'How we estimated. ' + (v.assumptions.join(' ') || 'Counted items times the minutes assigned to each one.');
+      return {
+        kicker: 'Estimate',
+        compact: true,
+        title: v.money ? ['Time and money', 'saved'] : ['Time saved'],
+        hero: v.hours > 0 ? WrappedSettings.formatHours(v.hours) : '',
+        lead: v.hours > 0 ? 'hours saved, an estimate' : '',
+        rows: v.rows.map(r => ({ stat: WrappedSettings.formatHours(r.hours) + 'h', name: r.label, detail: fmt(r.count) + ' × ' + r.minutesEach + ' min' })),
+        chips: v.money ? [WrappedSettings.formatMoney(v.money.amount, v.money.currency) + ' estimated'].concat(v.money.breakdown.slice(0, 3).map(r => WrappedSettings.formatMoney(r.amount, v.money.currency) + ' ' + r.label)) : null,
+        footnote: footnote
+      };
+    }
     default: return { summary: true };
   }
 }
@@ -787,7 +825,7 @@ async function drawCard(i){
   let y = 300;
   const kicker = txt => { ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.font = '800 34px ' + BODY; ctx.fillText(String(txt).toUpperCase(), X, y); y += 70; };
   const title = lines => { let px = 104; lines.forEach(l => { px = Math.min(px, fitText(ctx, l, MAXW, 104, DISP)); }); lines.forEach(l => { ctx.font = '800 ' + px + 'px ' + DISP; ctx.fillStyle = '#fff'; ctx.fillText(l, X, y + px*.8); y += px * 1.02; }); y += 30; };
-  const hero = txt => { const px = fitText(ctx, txt, MAXW, 380, DISP); const g2 = ctx.createLinearGradient(0, y, 0, y + px); g2.addColorStop(0, '#fff'); g2.addColorStop(1, 'rgba(255,255,255,.75)'); ctx.font = '800 ' + px + 'px ' + DISP; ctx.fillStyle = g2; ctx.fillText(txt, X, y + px*.82); y += px * .95 + 30; };
+  const hero = txt => { const px = fitText(ctx, txt, MAXW, m.compact ? 168 : 380, DISP); const g2 = ctx.createLinearGradient(0, y, 0, y + px); g2.addColorStop(0, '#fff'); g2.addColorStop(1, 'rgba(255,255,255,.75)'); ctx.font = '800 ' + px + 'px ' + DISP; ctx.fillStyle = g2; ctx.fillText(txt, X, y + px*.82); y += px * .95 + 18; };
   const lead = txt => { ctx.fillStyle = '#fff'; ctx.font = '700 52px ' + BODY; wrap(ctx, txt, MAXW).forEach(l => { ctx.fillText(l, X, y + 40); y += 66; }); y += 20; };
   const note = txt => { if (!txt) return; ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = '600 34px ' + BODY; wrap(ctx, txt, MAXW).forEach(l => { ctx.fillText(l, X, y + 30); y += 46; }); y += 10; };
   const grid = cells => { const cw = (MAXW - 28) / 2, ch = 230; cells.forEach((c, k) => { const x = X + (k % 2) * (cw + 28), yy = y + Math.floor(k / 2) * (ch + 28);
@@ -807,8 +845,8 @@ async function drawCard(i){
       const g4 = ctx.createLinearGradient(X+90, 0, X+730, 0); if (k===0) { g4.addColorStop(0, th.accent); g4.addColorStop(1, '#ffffff'); } else { g4.addColorStop(0, 'rgba(255,255,255,.85)'); g4.addColorStop(1, rgba(fld, 1)); }
       ctx.fillStyle = g4; rr(ctx, X + 90, yy + 80, Math.max(24, 640 * v.value / max), 22, 11); ctx.fill();
       ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = '800 40px ' + BODY; ctx.fillText(fmt(v.value), X + MAXW, yy + 100); ctx.textAlign = 'left'; }); y += items.length * 150; };
-  const chips = list => { let cxp = X; (list||[]).forEach(c => { ctx.font = '800 36px ' + BODY; const w = ctx.measureText(c).width + 56; if (cxp + w > X + MAXW) { cxp = X; y += 90; }
-      ctx.fillStyle = 'rgba(255,255,255,.14)'; rr(ctx, cxp, y, w, 76, 38); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(c, cxp + 28, y + 50); cxp += w + 18; }); y += 100; };
+  const chips = list => { const size = m.compact ? 26 : 36, h = m.compact ? 52 : 76, step = m.compact ? 66 : 90; let cxp = X; (list||[]).forEach(c => { ctx.font = '800 ' + size + 'px ' + BODY; const w = ctx.measureText(c).width + (m.compact ? 36 : 56); if (cxp + w > X + MAXW) { cxp = X; y += step; }
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; rr(ctx, cxp, y, w, h, h / 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(c, cxp + 18, y + h * .68); cxp += w + 12; }); y += step + 8; };
   const personaText = (txt, start) => { const px = fitText(ctx, txt, MAXW, start, DISP); const gp = ctx.createLinearGradient(X, 0, X + MAXW, 0); gp.addColorStop(0, th.accent); gp.addColorStop(.5, '#ffffff'); gp.addColorStop(1, th.accent);
       ctx.font = '800 ' + px + 'px ' + DISP; ctx.fillStyle = gp; wrap(ctx, txt, MAXW).forEach(l => { ctx.fillText(l, X, y + px*.8); y += px * 1.02; }); y += 40; };
 
@@ -835,12 +873,12 @@ async function drawCard(i){
     if (m.bars) { y += 50; note(m.note); y += 30; bars(m.bars, 420); }
     if (m.bars2) { y += 30; note('Your messages by weekday'); y += 30; bars(m.bars2, 260); }
     if (m.ranks) { y += 20; ranks(m.ranks); }
-    if (m.rows) { y += 10; m.rows.forEach(r => { ctx.font = '600 30px ' + BODY; const lines = wrap(ctx, r.detail || '', 610); const h = Math.max(130, 100 + lines.length * 38);
-        ctx.fillStyle = 'rgba(255,255,255,.11)'; rr(ctx, X, y, MAXW, h, 30); ctx.fill();
-        ctx.fillStyle = th.accent; const sp = fitText(ctx, r.stat || '', 190, 64, DISP); ctx.font = '800 ' + sp + 'px ' + DISP; ctx.textAlign = 'center'; ctx.fillText(r.stat || '', X + 120, y + h/2 + sp*.35); ctx.textAlign = 'left';
-        ctx.fillStyle = '#fff'; ctx.font = '800 42px ' + BODY; ctx.fillText(r.name, X + 240, y + 58);
-        ctx.fillStyle = 'rgba(255,255,255,.76)'; ctx.font = '600 30px ' + BODY; lines.forEach((l, k) => ctx.fillText(l, X + 240, y + 104 + k*38));
-        y += h + 18; }); }
+    if (m.rows) { y += 10; m.rows.forEach(r => { ctx.font = '600 30px ' + BODY; const lines = wrap(ctx, r.detail || '', m.compact ? 640 : 610); const h = m.compact ? 96 : Math.max(130, 100 + lines.length * 38);
+        ctx.fillStyle = 'rgba(255,255,255,.11)'; rr(ctx, X, y, MAXW, h, m.compact ? 22 : 30); ctx.fill();
+        ctx.fillStyle = th.accent; const sp = fitText(ctx, r.stat || '', 190, m.compact ? 40 : 64, DISP); ctx.font = '800 ' + sp + 'px ' + DISP; ctx.textAlign = 'center'; ctx.fillText(r.stat || '', X + (m.compact ? 100 : 120), y + h/2 + sp*.3); ctx.textAlign = 'left';
+        ctx.fillStyle = '#fff'; ctx.font = '800 ' + (m.compact ? 32 : 42) + 'px ' + BODY; ctx.fillText(r.name, X + (m.compact ? 190 : 240), y + (m.compact ? 40 : 58));
+        ctx.fillStyle = 'rgba(255,255,255,.76)'; ctx.font = '600 ' + (m.compact ? 24 : 30) + 'px ' + BODY; lines.forEach((l, k) => ctx.fillText(l, X + (m.compact ? 190 : 240), y + (m.compact ? 72 : 104) + k*38));
+        y += h + (m.compact ? 12 : 18); }); }
     if (m.wins) { y += 10; m.wins.forEach(w => { ctx.fillStyle = th.accent; const sp = fitText(ctx, w.value, 330, 110, DISP); ctx.font = '800 ' + sp + 'px ' + DISP; ctx.textAlign = 'right'; ctx.fillText(w.value, X + 340, y + 90); ctx.textAlign = 'left';
         ctx.fillStyle = '#fff'; ctx.font = '800 42px ' + BODY; const ll = wrap(ctx, w.label, 530); ll.forEach((l, k) => ctx.fillText(l, X + 380, y + 56 + k*50));
         ctx.fillStyle = 'rgba(255,255,255,.74)'; ctx.font = '600 30px ' + BODY; wrap(ctx, w.detail || '', 530).slice(0,2).forEach((l, k) => ctx.fillText(l, X + 380, y + 60 + ll.length*50 + k*38)); y += 200; }); }
@@ -852,6 +890,7 @@ async function drawCard(i){
     if (m.traits) { y += 10; m.traits.forEach(tx => { ctx.fillStyle = th.accent; ctx.beginPath(); ctx.arc(X + 14, y + 22, 12, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '600 40px ' + BODY;
         const ls = wrap(ctx, tx, MAXW - 60); ls.forEach((l, k) => ctx.fillText(l, X + 50, y + 36 + k*52)); y += ls.length * 52 + 26; }); }
     if (m.note && !m.bars) note(m.note);
+    if (m.footnote) { ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.font = '600 26px ' + BODY; wrap(ctx, m.footnote, MAXW).slice(0, 6).forEach(l => { if (y > 1760) return; ctx.fillText(l, X, y + 28); y += 34; }); }
   }
   ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = '600 28px ' + BODY; ctx.textAlign = 'center';
   ctx.fillText((d.coverage && d.coverage.note) || '', 540, 1850); ctx.textAlign = 'left';
@@ -1014,6 +1053,10 @@ function paintShaped(i, s, d, m, box){
       });
       y = cy + R + 8;
     }
+    if (m.footnote && room() > 28) {
+      ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.font = '600 15px ' + BODY;
+      wrap(ctx, m.footnote, maxw).slice(0, 4).forEach(l => { ctx.fillText(l, X, y + 16); y += 20; });
+    }
     if (m.traits) {
       m.traits.slice(0, 4).forEach(tx => {
         if (y > col.bottom - 20) return;
@@ -1078,7 +1121,7 @@ function load(d){
     drawCard(ci).then(cv => { cv.toBlob(b => { document.body.innerHTML = ''; document.body.style.cssText = 'margin:0;background:#000;display:block'; const img = new Image(); img.id = 'cardimg'; img.style.cssText = 'display:block;width:' + cv.width + 'px;height:' + cv.height + 'px'; img.src = URL.createObjectURL(b); document.body.appendChild(img); document.title = 'card-ready'; }); });
     return;
   }
-  if (q.has('still')) { playing = false; updatePlayBtn(); document.querySelectorAll('.rise,.pop,.pod .col,.kc,.rrow,.prow,.win,.card,.chip,.trait,.fill,.chart .bar i').forEach(e => { e.style.animation = 'none'; }); slidesEl.querySelectorAll('[data-count]').forEach(e => { e.textContent = fmt(Number(e.dataset.count)); });
+  if (q.has('still')) { playing = false; updatePlayBtn(); document.querySelectorAll('.rise,.pop,.pod .col,.kc,.rrow,.prow,.win,.card,.chip,.trait,.fill,.chart .bar i,.sbar i').forEach(e => { e.style.animation = 'none'; }); slidesEl.querySelectorAll('[data-count]').forEach(e => { e.textContent = (e.dataset.hours && window.WrappedSettings) ? WrappedSettings.formatHours(Number(e.dataset.count)) : fmt(Number(e.dataset.count)); });
     const cur = slidesEl.querySelector('.slide.active'); if (cur) cur.classList.add('settled'); drawBg(performance.now()); }
   const wantStatic = q.has('static') || (window.WrappedSettings && WrappedSettings.get().view === 'static');
   if (wantStatic) {

@@ -4,8 +4,8 @@
 (function () {
   "use strict";
   var KEY = "gbw-settings-v1";
-  var SLIDES = ["intro", "crew", "topbots", "messages", "streak", "projects", "wins", "github", "rhythm", "busiest", "clock", "phrases", "moments", "persona", "summary"];
-  var STATS = ["bots", "messages", "you", "streak", "words", "days", "prs", "updates"];
+  var SLIDES = ["intro", "crew", "topbots", "messages", "streak", "projects", "wins", "github", "rhythm", "busiest", "clock", "phrases", "moments", "persona", "savings", "summary"];
+  var STATS = ["bots", "messages", "you", "streak", "hours", "words", "days", "prs", "updates"];
   var fileTheme = {};
 
   function defaults() {
@@ -24,7 +24,9 @@
       tempo: 120,
       style: "full",
       reduced: false,
-      view: "story"
+      view: "story",
+      showSavingsMoney: true,
+      savingsMinutes: {}
     };
   }
 
@@ -79,6 +81,14 @@
     if (["full", "soft", "minimal"].indexOf(src.style) >= 0) out.style = src.style;
     if (typeof src.reduced === "boolean") out.reduced = src.reduced;
     if (src.view === "static" || src.view === "story") out.view = src.view;
+    if (typeof src.showSavingsMoney === "boolean") out.showSavingsMoney = src.showSavingsMoney;
+    if (src.savingsMinutes && typeof src.savingsMinutes === "object") {
+      out.savingsMinutes = {};
+      Object.keys(src.savingsMinutes).forEach(function (key) {
+        var n = Number(src.savingsMinutes[key]);
+        if (key && isFinite(n) && n >= 0 && n <= 1440) out.savingsMinutes[String(key).slice(0, 80)] = n;
+      });
+    }
     return out;
   }
 
@@ -158,7 +168,11 @@
       words: [fmt(t.userWords), "words typed"],
       days: [fmt(t.activeDays), "active days"],
       prs: g.authoredMerged ? [fmt(g.authoredMerged), "PRs merged on GitHub"] : null,
-      updates: g.dependabotMergedInOwnedRepos ? [fmt(g.dependabotMergedInOwnedRepos), "Dependabot updates merged"] : null
+      updates: g.dependabotMergedInOwnedRepos ? [fmt(g.dependabotMergedInOwnedRepos), "Dependabot updates merged"] : null,
+      hours: (function () {
+        var saved = savingsView(data);
+        return saved && saved.hours > 0 ? [formatHours(saved.hours), "hours saved, estimated"] : null;
+      })()
     };
     var pairs = [];
     get().summaryStats.forEach(function (key) {
@@ -166,7 +180,67 @@
       if (key === "updates" && !catalog.updates) key = "days";
       if (catalog[key]) pairs.push(catalog[key]);
     });
-    return pairs.slice(0, 6);
+    return pairs.slice(0, 8);
+  }
+
+  function formatHours(n) {
+    var rounded = Math.round(Number(n) * 10) / 10;
+    if (!isFinite(rounded) || rounded <= 0) return "0";
+    var whole = Math.abs(rounded - Math.round(rounded)) < 0.05;
+    var value = whole ? Math.round(rounded) : rounded;
+    return value.toLocaleString("en-US", whole ? {} : { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  }
+
+  function formatMoney(amount, currency) {
+    var code = String(currency || "USD").slice(0, 8);
+    try {
+      return new Intl.NumberFormat("en-US", { style: "currency", currency: code, maximumFractionDigits: 0 }).format(amount);
+    } catch (e) {
+      return code + " " + Math.round(amount).toLocaleString("en-US");
+    }
+  }
+
+  function savingsView(data) {
+    var raw = data && data.savings;
+    if (!raw || typeof raw !== "object") return null;
+    var settings = get();
+    var overrides = settings.savingsMinutes || {};
+    var time = raw.time || {};
+    var rows = [];
+    (time.breakdown || []).forEach(function (row) {
+      if (!row || typeof row !== "object") return;
+      var label = String(row.label || "").trim();
+      var count = Number(row.count);
+      var minutes = overrides[label] != null ? Number(overrides[label]) : Number(row.minutesEach);
+      if (!label || !isFinite(count) || count <= 0 || !isFinite(minutes) || minutes <= 0) return;
+      rows.push({ label: label, count: count, minutesEach: minutes, hours: count * minutes / 60 });
+    });
+    var hours = 0;
+    if (rows.length) hours = rows.reduce(function (sum, row) { return sum + row.hours; }, 0);
+    else if (time.hours != null && isFinite(Number(time.hours))) hours = Number(time.hours);
+    var money = null;
+    if (settings.showSavingsMoney !== false && raw.money && typeof raw.money === "object") {
+      var parts = [];
+      (raw.money.breakdown || []).forEach(function (row) {
+        if (!row) return;
+        var label = String(row.label || "").trim();
+        var amount = Number(row.amount);
+        if (!label || !isFinite(amount) || amount === 0) return;
+        parts.push({ label: label, amount: amount });
+      });
+      var amount = parts.length
+        ? parts.reduce(function (sum, row) { return sum + row.amount; }, 0)
+        : Number(raw.money.amount);
+      if (!parts.length && raw.money.amount != null) amount = Number(raw.money.amount);
+      if (isFinite(amount) && amount > 0) {
+        money = { amount: amount, currency: String(raw.money.currency || "USD").slice(0, 8), breakdown: parts };
+      }
+    }
+    if (!(hours > 0) && !money) return null;
+    var assumptions = (raw.assumptions || []).filter(function (line) {
+      return typeof line === "string" && line.trim();
+    }).map(function (line) { return line.trim(); }).slice(0, 6);
+    return { hours: hours, rows: rows, money: money, assumptions: assumptions };
   }
 
   function aspectSize() {
@@ -211,6 +285,9 @@
     productTitle: productTitle,
     orderSlides: orderSlides,
     summaryPairs: summaryPairs,
+    savingsView: savingsView,
+    formatHours: formatHours,
+    formatMoney: formatMoney,
     aspectSize: aspectSize,
     tempo: function () { return get().tempo; },
     style: function () { return get().style; },

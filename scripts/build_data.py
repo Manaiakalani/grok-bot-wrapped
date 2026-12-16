@@ -287,7 +287,7 @@ def main(argv=None) -> None:
     parser.add_argument("--tz", default="America/Los_Angeles", help="IANA timezone for days and hours")
     parser.add_argument("--exclude", nargs="*", default=["Wrapped"], help="Bot names to leave out")
     parser.add_argument("--github", default=None, help="Optional github.json from scripts/github_stats.py")
-    parser.add_argument("--extra", default=None, help="Optional curated projects, wins, moments, routines")
+    parser.add_argument("--extra", default=None, help="Optional curated projects, wins, moments, routines, savings")
     parser.add_argument("--out", default="data.json")
     args = parser.parse_args(argv)
     data = build(args.root, args.year, args.name, args.tz, args.exclude, args.github, args.extra)

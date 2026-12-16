@@ -121,6 +121,14 @@ Apply stores them in this browser only (`localStorage`). **Export theme.json** d
 
 Headlines break between words. A word breaks internally only when that one word is wider than the line. Share cards are drawn at the export pixel size. 9:16, 1:1, and 16:9 each have their own layout.
 
+## Time and money saved
+
+The story can end, just before the summary, with an estimate of hours and money. It is labeled **Estimate**, and a **How we estimated** line lists the assumptions you wrote. Nothing here is measured from the chats. You supply the counts and the minutes.
+
+Add a `savings` object to `data.json`, or copy the block in `examples/extra.example.json` and pass it with `--extra`. The shape is in [the schema](docs/schema.md). If you omit `time.hours`, the page adds `count × minutesEach / 60`. If you omit `money`, or turn **Show the money estimate** off in **Tune**, that half stays hidden. If `savings` is missing, the slide is not built.
+
+**Tune** also edits the minutes for each line. Apply stores those overrides in this browser. The same panel can show or hide the slide, and can add **Hours saved** to the summary card. The card, the ZIP, and `scripts/export_cards.py` include the slide whenever the story does. The sample figures are fictional.
+
 ## Privacy
 
 Everything runs locally. The page does not phone home. Saving a card, a GIF, or a video happens in the browser.

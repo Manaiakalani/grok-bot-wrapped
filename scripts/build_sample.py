@@ -299,6 +299,29 @@ def build() -> dict:
             {"title": "Ship it, for real", "text": "The field guide's first full draft went out the door.", "date": "Nov 12"},
             {"title": "Forty-one and counting", "text": "The streak crossed a month and kept going to the last day.", "date": "Dec 15"},
         ],
+        "savings": {
+            "time": {
+                "breakdown": [
+                    {"label": "Field guide pages", "count": 48, "minutesEach": 25},
+                    {"label": "Buoy checks drafted", "count": 120, "minutesEach": 6},
+                    {"label": "Journal pages laid out", "count": 36, "minutesEach": 20},
+                    {"label": "Trail notes written", "count": 40, "minutesEach": 15},
+                ]
+            },
+            "money": {
+                "currency": "USD",
+                "breakdown": [
+                    {"label": "Illustration passes", "amount": 960},
+                    {"label": "Proofreading", "amount": 420},
+                ],
+            },
+            "assumptions": [
+                "Each illustrated page stands in for 25 minutes of drafting.",
+                "A buoy check is about 6 minutes of notes.",
+                "Journal pages take about 20 minutes to lay out.",
+                "The dollar figures are a story device, not an invoice.",
+            ],
+        },
     }
     # Coverage.from is narrative; daily still starts Jan 1 so the year grid is complete.
     # Zero out user messages before the story's stated start so the note stays honest.

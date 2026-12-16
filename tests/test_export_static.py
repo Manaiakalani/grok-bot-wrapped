@@ -47,6 +47,7 @@ class StaticExportTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
         pngs = sorted(p for p in out.glob("*.png") if p.name != "summary.png")
         self.assertGreaterEqual(len(pngs), 10)
+        self.assertTrue(any(path.name.endswith("-savings.png") for path in pngs), [path.name for path in pngs])
         summary = out / "summary.png"
         self.assertTrue(summary.is_file())
         width, height = png_size(summary)
