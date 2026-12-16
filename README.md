@@ -1,14 +1,21 @@
-# Grok Bot Wrapped
-
-A year of your bots, told as a story.
+<div align="center">
+  <img src="docs/assets/logo.svg" alt="Grok Bot Wrapped logo" width="96" />
+  <h1>Grok Bot Wrapped</h1>
+  <p><strong>A year of your bots, told as a story.</strong></p>
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3b1e8f" alt="License: MIT" /></a>
+    <img src="https://img.shields.io/badge/python-3.9%2B-3b1e8f" alt="Python 3.9 or newer" />
+    <a href="https://github.com/Manaiakalani/grok-bot-wrapped/actions/workflows/test.yml"><img src="https://github.com/Manaiakalani/grok-bot-wrapped/actions/workflows/test.yml/badge.svg" alt="Tests" /></a>
+  </p>
+  <p>
+    <a href="#make-yours">Make yours</a> &middot; <a href="docs/schema.md">Schema</a> &middot; <a href="docs/motion.md">Motion and sound</a> &middot; <a href="#privacy">Privacy</a>
+  </p>
+  <img src="docs/preview/hero.gif" alt="Rory Vale's Grok Bot Wrapped, from the title slide to the summary" width="360" />
+</div>
 
 Tap through the crew, the streak, the late nights, and the things you shipped. Every slide can be saved as a 1080×1920 card, a short GIF, or a video. The soundtrack is generated in the browser when you turn it on. Your chats never leave your computer.
 
-**[Play the sample](https://manaiakalani.github.io/grok-bot-wrapped/)** · [Schema](docs/schema.md) · [Motion and sound](docs/motion.md)
-
 The sample is fiction. Rory Vale, Lumen, and the field guide are not a real account.
-
-![Rory Vale's Grok Bot Wrapped, from the title slide to the summary](docs/preview/hero.gif)
 
 <p>
 <img src="docs/preview/title.png" alt="Title slide: Rory Vale's Grok Bot Wrapped" width="220">
@@ -37,7 +44,7 @@ Clone https://github.com/Manaiakalani/grok-bot-wrapped if you do not already hav
 3. Do not add message text by hand. The script keeps message bodies out, except short repeated phrases, and it strips emails, IP addresses, and hostnames. Open data.json and delete any phrase or name I would not want on a share card.
 
 4. Build one file and stop:
-   python3 scripts/build_html.py data.json template/index.html wrapped.html
+   python3 scripts/build_html.py data.json wrapped.html
    Tell me the path to wrapped.html. Do not upload data.json, wrapped.html, or the chat index anywhere.
 ```
 
@@ -49,7 +56,7 @@ You need Python 3.9 or newer. The story itself is a web page, with no install.
 git clone https://github.com/Manaiakalani/grok-bot-wrapped.git
 cd grok-bot-wrapped
 python3 scripts/build_data.py --year 2026 --name "Your Name" --tz America/Los_Angeles --out data.json
-python3 scripts/build_html.py data.json template/index.html wrapped.html
+python3 scripts/build_html.py data.json wrapped.html
 ```
 
 Open `wrapped.html`. It is one file: double-click it.
@@ -171,11 +178,9 @@ Motion, the soundtrack, and clip export are built so a slide can be retuned with
 
 ## Publishing the sample
 
-GitHub Actions builds `examples/sample-data.json` into one page and deploys it to GitHub Pages:
+GitHub Actions builds `examples/sample-data.json` into one page and deploys it to GitHub Pages.
 
-**https://manaiakalani.github.io/grok-bot-wrapped/**
-
-The first time, open the repository’s Pages settings and choose **GitHub Actions** as the source. After that, pushes to `main` publish the sample. The live page is the fictional story, with **Load data** still available so a visitor can try their own file. That file stays in their browser.
+Pages uses **GitHub Actions** as the source. Pushes to `main` publish the sample. The live page is the fictional story, with **Load data** still available so a visitor can try their own file. That file stays in their browser.
 
 ## Contributing
 
