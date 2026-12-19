@@ -8,7 +8,7 @@
     <a href="https://github.com/Manaiakalani/grok-bot-wrapped/actions/workflows/test.yml"><img src="https://github.com/Manaiakalani/grok-bot-wrapped/actions/workflows/test.yml/badge.svg" alt="Tests" /></a>
   </p>
   <p>
-    <a href="#make-yours">Make yours</a> &middot; <a href="docs/schema.md">Schema</a> &middot; <a href="docs/motion.md">Motion and sound</a> &middot; <a href="#privacy">Privacy</a>
+    <a href="#make-yours">Make yours</a> &middot; <a href="docs/schema.md">Schema</a> &middot; <a href="docs/motion.md">Motion and sound</a> &middot; <a href="#privacy">Privacy</a> &middot; <a href="https://manaiakalani.github.io/grok-bot-wrapped/">Live sample</a>
   </p>
   <img src="docs/preview/hero.gif" alt="Rory Vale's Grok Bot Wrapped, from the title slide to the summary" width="360" />
 </div>
@@ -178,7 +178,7 @@ Motion, the soundtrack, and clip export are built so a slide can be retuned with
 
 ## Publishing the sample
 
-GitHub Actions builds `examples/sample-data.json` into one page and deploys it to GitHub Pages.
+GitHub Actions builds `examples/sample-data.json` into one page and deploys it to GitHub Pages at [https://manaiakalani.github.io/grok-bot-wrapped/](https://manaiakalani.github.io/grok-bot-wrapped/).
 
 Pages uses **GitHub Actions** as the source. Pushes to `main` publish the sample. The live page is the fictional story, with **Load data** still available so a visitor can try their own file. That file stays in their browser.
 
