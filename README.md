@@ -8,12 +8,14 @@
     <a href="https://github.com/Manaiakalani/grok-bot-wrapped/actions/workflows/test.yml"><img src="https://github.com/Manaiakalani/grok-bot-wrapped/actions/workflows/test.yml/badge.svg" alt="Tests" /></a>
   </p>
   <p>
-    <a href="#make-yours">Make yours</a> &middot; <a href="docs/schema.md">Schema</a> &middot; <a href="docs/motion.md">Motion and sound</a> &middot; <a href="#privacy">Privacy</a> &middot; <a href="https://manaiakalani.github.io/grok-bot-wrapped/">Live sample</a>
+    <a href="https://manaiakalani.github.io/grok-bot-wrapped/">Live sample</a> &middot; <a href="#make-yours">Make yours</a> &middot; <a href="docs/schema.md">Schema</a> &middot; <a href="docs/motion.md">Motion and sound</a> &middot; <a href="#privacy">Privacy</a> &middot; <a href="#contributing">Contributing</a> &middot; <a href="#license">License</a>
   </p>
   <img src="docs/preview/hero.gif" alt="Rory Vale's Grok Bot Wrapped, from the title slide to the summary" width="360" />
 </div>
 
-Tap through the crew, the streak, the late nights, and the things you shipped. Every slide can be saved as a 1080×1920 card, a short GIF, or a video. The soundtrack is generated in the browser when you turn it on. Your chats never leave your computer.
+**Grok Bot Wrapped is a free, privacy-first Spotify Wrapped-style year in review for your Grok Bot history.** Tap through the crew, the streak, the late nights, and the things you shipped. Every slide can be saved as a 1080×1920 card, a short GIF, or a video. The soundtrack is generated in the browser when you turn it on, and your chats never leave your computer. Try the [fictional live sample](https://manaiakalani.github.io/grok-bot-wrapped/).
+
+**Tech stack:** Python 3.9+ standard library for the data builder and privacy checks, a single-file HTML/CSS/vanilla JS story page (Canvas 2D, Web Audio, localStorage), inlined fonts for offline use, and Playwright for browser/export tests and card rendering.
 
 The sample is fiction. Rory Vale, Lumen, and the field guide are not a real account.
 
@@ -181,6 +183,8 @@ Motion, the soundtrack, and clip export are built so a slide can be retuned with
 GitHub Actions builds `examples/sample-data.json` into one page and deploys it to GitHub Pages at [https://manaiakalani.github.io/grok-bot-wrapped/](https://manaiakalani.github.io/grok-bot-wrapped/).
 
 Pages uses **GitHub Actions** as the source. Pushes to `main` publish the sample. The live page is the fictional story, with **Load data** still available so a visitor can try their own file. That file stays in their browser.
+
+The Pages workflow also copies `robots.txt`, `sitemap.xml`, and `.github/social-preview.png` into `site/`, so the deployed sample has crawler rules, a sitemap for `https://manaiakalani.github.io/grok-bot-wrapped/`, and a 1280×640 Open Graph image. The template itself carries canonical, Open Graph, Twitter Card, and JSON-LD `WebApplication` metadata.
 
 ## Contributing
 

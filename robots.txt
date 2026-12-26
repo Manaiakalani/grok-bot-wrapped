@@ -1,0 +1,5 @@
+# Allow search engines to index the Grok Bot Wrapped sample
+User-agent: *
+Allow: /
+
+Sitemap: https://manaiakalani.github.io/grok-bot-wrapped/sitemap.xml
